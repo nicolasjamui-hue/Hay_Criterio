@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Descubrí si tenés criterio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .wrap {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+
+    .desc {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .question-card {
+      background: #fff;
+      border: 1px solid #e4e2dc;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .q-number {
+      font-size: 11px;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 1rem;
+      color: #1a1a1a;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-vf {
+      flex: 1;
+      padding: 9px 0;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #333;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .btn-vf:hover:not(:disabled) {
+      background: #f5f4f0;
+      border-color: #bbb;
+    }
+
+    .btn-vf:disabled { cursor: default; }
+
+    .btn-vf.selected-v { background: #eaf3de; border-color: #639922; color: #3B6D11; }
+    .btn-vf.selected-f { background: #fcebeb; border-color: #A32D2D; color: #791F1F; }
+    .btn-vf.correct    { background: #eaf3de; border-color: #639922; color: #3B6D11; }
+    .btn-vf.wrong      { background: #fcebeb; border-color: #A32D2D; color: #791F1F; }
+
+    .feedback {
+      font-size: 13px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+    .fb-ok   { background: #eaf3de; color: #3B6D11; display: block; }
+    .fb-fail { background: #fcebeb; color: #791F1F; display: block; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.12s;
+    }
+    .submit-btn:hover { background: #333; }
+
+    .result-card {
+      background: #fff;
+      border: 1px solid #e4e2dc;
+      border-radius: 16px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      display: none;
+      margin-top: 1rem;
+    }
+
+    .result-score {
+      font-size: 64px;
+      font-weight: 600;
+      letter-spacing: -2px;
+      color: #1a1a1a;
+      line-height: 1;
+    }
+
+    .result-label {
+      font-size: 13px;
+      color: #999;
+      margin: 6px 0 1.5rem;
+    }
+
+    .result-msg {
+      font-size: 15px;
+      color: #333;
+      line-height: 1.65;
+      max-width: 440px;
+      margin: 0 auto 2rem;
+    }
+
+    .retry-btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: transparent;
+      font-size: 14px;
+      cursor: pointer;
+      color: #333;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.12s;
+    }
+    .retry-btn:hover { background: #f5f4f0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Descubrí si tenés criterio</h1>
+    <p class="desc">Contestá verdadero o falso las siguientes afirmaciones de criterio.</p>
+  </header>
+
+  <div id="quiz-body"></div>
+  <button class="submit-btn" id="submit-btn" onclick="submitQuiz()">Ver resultado</button>
+
+  <div class="result-card" id="result-card">
+    <div class="result-score" id="result-score"></div>
+    <div class="result-label">puntos sobre 10</div>
+    <div class="result-msg" id="result-msg"></div>
+    <button class="retry-btn" onclick="resetQuiz()">↺ Intentar de nuevo</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { text: "Lisboa es la capital de Italia.", correct: false },
+  { text: "Ni idea, no sé qué onda el chabón... o sea voy a ir viendo qué onda, porque no sé qué onda.", correct: false },
+  { text: "Te llamás Violeta y te dicen \"vaiolet\"?", correct: false },
+  { text: "Tengo un hambre, quiero terminar esto me falta una hora, después como, como herectus, como argentum, net and yahoo, is real... tengo razón?", correct: false },
+  { text: "El lavado manual del lavarropas es mejor, de ese tema no se hable más, ¿alguien para activar esa?", correct: false },
+  { text: "Roma es la capital de Italia.", correct: true },
+  { text: "¿Te llamás con algún nombre?", correct: true },
+  { text: "Tengo muy en claro que no sé qué onda, me voy a atar los cordones por las dudas.", correct: true },
+  { text: "El lavado automático siempre fue así, no hay tal cosa como manual cuando es una máquina que lava ropa.", correct: true },
+  { text: "Hoy almorcé re piola, en un rato voy al cine con Geographic Norman, mi amigo de Indonesia.", correct: true }
+];
+
+const messages = {
+  0: "Ningún tipo de criterio. Los extremos se tocan, así que al final la tenés re clara, pero sos un potencial Benito (Mussolini o Bunny).",
+  low: "Tenés poco criterio pero quizás, solo quizás, vas a seguir así.",
+  mid: "Tenés un mínimo criterio, pero podés llevar a cabo una pyme sin problema. Al fin y al cabo el mundo es una sorpresa hermosa.",
+  high: "Tenés bastante criterio. Confiá en vos porque vas a llegar lejos, pero no te olvidés que corriste en Wilde, Morón y Haedo... varias veces... corriste.",
+  10: "Sos TOP criterio. Qué placer ranchear con gente como vos. Por favor hacé algo con tu vida."
+};
+
+let shuffled = [], answers = {};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuiz() {
+  shuffled = shuffle(questions);
+  answers = {};
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = '';
+  shuffled.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'card-' + i;
+    card.innerHTML = `
+      <div class="q-number">Pregunta ${i + 1} de ${shuffled.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="btn-row">
+        <button class="btn-vf" id="btn-v-${i}" onclick="select(${i}, true)">✓ Verdadero</button>
+        <button class="btn-vf" id="btn-f-${i}" onclick="select(${i}, false)">✗ Falso</button>
+      </div>
+      <div class="feedback" id="fb-${i}"></div>
+    `;
+    body.appendChild(card);
+  });
+  document.getElementById('submit-btn').style.display = 'block';
+  document.getElementById('result-card').style.display = 'none';
+}
+
+function select(i, val) {
+  if (answers[i] !== undefined) return;
+  answers[i] = val;
+  document.getElementById('btn-v-' + i).disabled = true;
+  document.getElementById('btn-f-' + i).disabled = true;
+  if (val) document.getElementById('btn-v-' + i).classList.add('selected-v');
+  else document.getElementById('btn-f-' + i).classList.add('selected-f');
+}
+
+function submitQuiz() {
+  const unanswered = shuffled.filter((_, i) => answers[i] === undefined).length;
+  if (unanswered > 0) {
+    alert(`Falta responder ${unanswered} pregunta${unanswered > 1 ? 's' : ''}.`);
+    return;
+  }
+  let score = 0;
+  shuffled.forEach((q, i) => {
+    const ok = answers[i] === q.correct;
+    if (ok) score++;
+    const bv = document.getElementById('btn-v-' + i);
+    const bf = document.getElementById('btn-f-' + i);
+    const fb = document.getElementById('fb-' + i);
+    if (q.correct) {
+      bv.classList.add('correct');
+      if (!ok) { bf.classList.add('wrong'); fb.textContent = '✗ Era Verdadero'; fb.className = 'feedback fb-fail'; }
+      else { fb.textContent = '✓ Correcto'; fb.className = 'feedback fb-ok'; }
+    } else {
+      bf.classList.add('correct');
+      if (!ok) { bv.classList.add('wrong'); fb.textContent = '✗ Era Falso'; fb.className = 'feedback fb-fail'; }
+      else { fb.textContent = '✓ Correcto'; fb.className = 'feedback fb-ok'; }
+    }
+  });
+  document.getElementById('submit-btn').style.display = 'none';
+  document.getElementById('result-score').textContent = score + '/10';
+  let msg = score === 0 ? messages[0]
+          : score <= 3  ? messages.low
+          : score <= 6  ? messages.mid
+          : score <= 9  ? messages.high
+          : messages[10];
+  document.getElementById('result-msg').textContent = msg;
+  const rc = document.getElementById('result-card');
+  rc.style.display = 'block';
+  rc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() {
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
